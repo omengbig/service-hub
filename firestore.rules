@@ -1,0 +1,46 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId}/services/{serviceId} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == userId;
+      }
+
+      function validService(data) {
+        return data.keys().hasAll([
+            'title',
+            'description',
+            'iconCode',
+            'createdAt',
+            'updatedAt'
+          ]) &&
+          data.keys().hasOnly([
+            'title',
+            'description',
+            'iconCode',
+            'createdAt',
+            'updatedAt'
+          ]) &&
+          data.title is string &&
+          data.title.size() > 0 &&
+          data.title.size() <= 80 &&
+          data.description is string &&
+          data.description.size() > 0 &&
+          data.description.size() <= 500 &&
+          data.iconCode is int &&
+          data.createdAt is timestamp &&
+          data.updatedAt is timestamp;
+      }
+
+      allow read, delete: if isOwner();
+      allow create: if isOwner() &&
+        validService(request.resource.data) &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.updatedAt == request.time;
+      allow update: if isOwner() &&
+        validService(request.resource.data) &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        request.resource.data.updatedAt == request.time;
+    }
+  }
+}
