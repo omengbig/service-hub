@@ -6,16 +6,14 @@ import 'app.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform,);
-
-
   Object? initializationError;
-  try { 
-    await Firebase.initializeApp();
+  try {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
   } catch (error) {
     initializationError = error;
   }
-
   runApp(
     ServiceHubApp(
       firebaseReady: initializationError == null,
